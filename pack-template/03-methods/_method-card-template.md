@@ -5,6 +5,8 @@ Copy this file to create a new method card. Replace all `_TBD_` and `DOMAIN.M.XX
 > **2026-07-11 — ADDITIVE CHANGE:** added `Forces` and `Bias-Annotation` sections (WP-448 Ф9), initially optional.
 > **2026-07-27 — REQUIRED FOR NEW CARDS (WP-448 Ф12, decision Б):** both sections are now required content for any method card created from this point forward — not headers left as placeholder. This does not retroactively invalidate cards created before 2026-07-27; the backlog of pre-existing cards is migrated separately under WP-448 Ф12 batches, not by this template change.
 
+> **2026-12-03 — ADDITIVE CHANGE (WP-608, pilot decision 03.12):** added `use_when` and `do_not_use_when` to the frontmatter. Required for new cards and for any card that goes to the Method Library: there an AI decides whether a method fits before it may read the card, by these two fields only (requirements: PACK-digital-platform `DP.WP.018`). Existing cards keep their body sections ("When to apply" and similar) and get the fields when they are next edited or submitted to the Library.
+
 ---
 
 ## YAML Frontmatter
@@ -15,6 +17,10 @@ id: DOMAIN.M.XXX
 name: _Method Name_
 status: draft | active | deprecated
 summary: "_One sentence (≤150 chars) describing this method for index and retrieval_"
+use_when:                                   # Signs of a situation where the method applies,
+  - "_Sign recognisable from the person's own words_"   # recognisable without reading the card body
+do_not_use_when:                            # Signs of a similar situation where it does not apply;
+  - "_Look-alike case; name the method to use instead, if any_"
 sota: current | deprecated-interpretation | hypothesis
 created: YYYY-MM-DD
 last_updated: YYYY-MM-DD
@@ -121,6 +127,7 @@ _What commonly goes wrong when this method is performed poorly?_
 - [ ] ID follows pattern `DOMAIN.M.NNN`
 - [ ] Definition is declarative (not "Step 1: ...")
 - [ ] Forces section filled (≥1 named tension, not a placeholder)
+- [ ] `use_when` and `do_not_use_when` filled: each item a sign recognisable from the person's words; `do_not_use_when` covers the likeliest look-alike case
 - [ ] Outputs link to work product cards
 - [ ] Failure modes are listed
 - [ ] Bias-Annotation section filled (≥1 named distortion + direction, not a placeholder)
