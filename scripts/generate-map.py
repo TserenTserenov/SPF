@@ -333,7 +333,9 @@ def generate_map(entities, warnings, map_id: str, created: str) -> str:
         lines.extend(_row(e, False) for e in sorted(by_kind[kind], key=_sort_key))
         lines.append("")
 
-    extended = {k: v for k, v in by_kind.items() if k not in main_kinds + ["CHR", "OA"]}
+    # Every kind counted in Statistics gets a table: CHR and OA used to be excluded
+    # here and silently vanished from the map (found 03.12, DP.CHR.001).
+    extended = {k: v for k, v in by_kind.items() if k not in main_kinds}
     if extended:
         lines.append("## Domain-Specific Entities")
         lines.append("")

@@ -494,3 +494,14 @@ def test_foreign_generated_map_not_overwritten(pack):
     assert r.returncode == 2 and "another generator" in r.stderr
     assert "next free ID: XX.MAP.001" in r.stderr
     assert snapshot(pack) == before
+
+
+# Every kind counted in Statistics has a row in the map: CHR and OA used to be
+# counted but listed nowhere, so DP.CHR.001 vanished from the DP pack map (03.12).
+def test_characteristics_and_objects_of_attention_listed(pack):
+    entity(pack, "02-domain-entities/XX.CHR.001-c.md", "XX.CHR.001")
+    entity(pack, "02-domain-entities/XX.OA.001-o.md", "XX.OA.001")
+    assert run(pack).returncode == 0
+    map_text = (pack / "07-map" / "XX.MAP.001.md").read_text()
+    assert "| XX.CHR.001 | Name XX.CHR.001 |" in map_text
+    assert "| XX.OA.001 | Name XX.OA.001 |" in map_text
