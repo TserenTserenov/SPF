@@ -184,6 +184,17 @@ Every pack file must respect:
 **Required**:
 - Information → Analysis (Stage 06) → Candidates → Extraction → Pack
 
+### UB-5: No Persons (SPF/CLAUDE.md §5.4)
+
+**FORBIDDEN**:
+- Names of concrete people as performers, rosters, meeting attributions
+- Names of learners and users in examples and success stories
+- Anyone's contacts; assessments, health, personal circumstances of a named person
+
+**Required**:
+- The role instead of the person (role-carrier substitution test, DP.METHOD.104)
+- `scripts/check-pack-persons.py` clean; deliberate exceptions listed in `.pack-persons-allow`
+
 ---
 
 ## Process Compliance Mini-Checklist

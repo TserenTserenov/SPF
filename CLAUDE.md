@@ -127,6 +127,25 @@ SPF/
 | Role = Actor | Role — function, actor — performer | A.2 |
 | Object = Description = Carrier | Object ≠ description ≠ carrier | A.7 |
 
+### 5.4 Persons ban (pilot decision 2026-12-21, WP-526 Ф20)
+
+**BANNED in Pack:**
+- names of concrete people as performers: who holds a role or releases a system now, team rosters, who said what at a meeting, whose answer closed an item;
+- names of learners, clients and users in examples and success stories;
+- anyone's contacts: e-mail, phone, messenger handle, account or user ID;
+- assessments of a named person's qualities or style, health, personal circumstances.
+
+**ALLOWED:**
+- authors of cited sources and public figures in their public capacity (FPF — Anatoly Levenchuk; a quoted book author);
+- fictional personas clearly used as illustration (a placeholder «Иван» in an example);
+- placeholder contacts (`user@example.com`) and the organisation's own public contact.
+
+**REASON:** a Pack holds what is true for a role in general — role-carrier substitution test (PACK-digital-platform DP.METHOD.104): replace the person with another carrier of the same role; if the statement no longer holds, it is not Pack content. Role ≠ Actor (§5.3). Many Packs are public repositories. Contacts, assessments, health and personal circumstances of third parties stay out of git altogether (rule П6, PACK-digital-platform DP.M.643).
+
+**WRITE INSTEAD:** the role («выпускающий шаблона», «руководитель продвижения»), «участник», «пользователь шаблона»; a meeting outcome without attribution («на ИТ-встрече 19.04 решили…»). Who carries a role now, rosters and meeting attributions go to the team's private governance repo (the carriers registry), WP cards and decision logs.
+
+**CHECK:** `scripts/check-pack-persons.py` — in CI of every Pack (Pack Lint workflow) and before commit. Deliberate exceptions go to `.pack-persons-allow` at the Pack root, one phrase per line with a reason.
+
 ---
 
 ## 6. Claude's role in SPF
