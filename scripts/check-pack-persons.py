@@ -60,7 +60,17 @@ FIRST_NAMES = """
 Дима Саша Паша Женя Миша Коля Петя Вася Серёжа Сережа Лёша Леша Ваня Таня
 Наташа Света Лена Оля Юля Катя Маша Настя Аня Ира Галя Лёня Толя Костя
 Гоша Витя Валера Стас Влад
+Церен Тсерен Гиляна Баир Санджи Саглар Бадма Джангар Очир Эрдни Цаган Булгун
 """.split()
+
+# Latin transliterations, matched as whole capitalised words.
+LATIN_NAMES = set("""
+Alexander Aleksandr Alexey Aleksey Andrey Andrei Anatoly Anatoliy Boris Denis
+Dmitry Dmitriy Dmitrii Evgeny Evgeniy Igor Ilya Ivan Kirill Konstantin Maxim
+Mikhail Nikita Nikolay Oleg Pavel Sergey Sergei Vladimir Yury Yuri Ilshat
+Anna Alena Alyona Elena Ekaterina Inga Irina Maria Marina Natalia Natalya
+Olga Svetlana Tatiana Tatyana Yulia Tseren Gilyana
+""".split())
 
 
 def case_forms(name: str) -> set[str]:
@@ -89,8 +99,23 @@ for _name in FIRST_NAMES:
         NAME_FORMS.setdefault(_form, _name)
 
 WORD_RE = re.compile(r"(?<![А-Яа-яЁё])[А-ЯЁ][а-яё]+(?![А-Яа-яЁё])")
+# Inside identifiers (repo names, URLs, paths: «DS-Tseren-Brand», «github.com/Tseren…»)
+# a Latin name is an address, not a mention of a person.
+LATIN_WORD_RE = re.compile(r"(?<![\w./@-])[A-Z][a-z]+(?![\w/@-])")
+# A word that mixes Cyrillic and Latin letters (e.g. a name typed in two layouts).
+MIXED_RE = re.compile(r"\b(?=\w*[A-Za-z])(?=\w*[А-Яа-яЁё])[A-Za-zА-Яа-яЁё]{3,}\b")
 MAIL_RE = re.compile(r"[A-Za-z0-9._%+-]+@([A-Za-z0-9-]+\.)+[A-Za-z]{2,}")
 PHONE_RE = re.compile(r"(?<![\w.])(?:\+7|8)[\s(-]*\d{3}[\s)-]*\d{3}[\s-]?\d{2}[\s-]?\d{2}(?!\w)")
+
+
+CYRILLIC_TAIL_RE = re.compile(r"[а-яё]{4,}$")
+
+
+def looks_like_mixed_name(word: str) -> bool:
+    """A two-layout word is a name if its Cyrillic tail ends a known name form
+    («Dimитрий» → «итрий» ends «Дмитрий»); plain layout typos are ignored."""
+    tail = CYRILLIC_TAIL_RE.search(word)
+    return bool(tail) and any(form.endswith(tail.group(0)) for form in NAME_FORMS)
 
 
 def load_allow(root: Path) -> list[str]:
@@ -134,6 +159,12 @@ def scan_line(line: str, allow: list[str]) -> list[tuple[str, str]]:
     for m in WORD_RE.finditer(line):
         if m.group(0) in NAME_FORMS and not inside(m.start(), spans):
             found.append(("name", m.group(0)))
+    for m in LATIN_WORD_RE.finditer(line):
+        if m.group(0) in LATIN_NAMES and not inside(m.start(), spans):
+            found.append(("name", m.group(0)))
+    for m in MIXED_RE.finditer(line):
+        if looks_like_mixed_name(m.group(0)) and not inside(m.start(), spans):
+            found.append(("mixed-script", m.group(0)))
     return found
 
 
@@ -183,6 +214,15 @@ def self_test() -> int:
         ("телефон +7 (912) 345-67-89", [("contact", "+7 (912) 345-67-89")]),
         ("версия 8.912.345.67.89", []),
         ("git commit 26d0c89372965528a8f71a2f", []),
+        ("ORY SSO от Andrey", [("name", "Andrey")]),
+        ("author: Tseren Tserenov", [("name", "Tseren")]),
+        ("Кому: Dimитрий Ляшенко", [("mixed-script", "Dimитрий")]),
+        ("наполняет Церен единолично", [("name", "Церен")]),
+        ("Бухгалтер (Гиляна)", [("name", "Гиляна")]),
+        ("Docker image, LibreChat, MCP", []),
+        ("оплата через ЮKassa, Triggerный запуск, valueтест", []),
+        ("WP-465, DS-Knowledge-Index-Tseren | DS-Tseren-Brand/style", []),
+        ("https://github.com/TserenTserenov/SPF", []),
     ]
     failures = 0
     for line, expected in cases:
