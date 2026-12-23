@@ -41,7 +41,21 @@ ALLOW_FILE = ".pack-persons-allow"
 PLACEHOLDER_MAIL_DOMAINS = (
     "example.com", "example.org", "example.net", "example.ru",
     "users.noreply.github.com", "noreply.anthropic.com", "noreply.github.com",
+    "company.com", "example.invalid", "test.local",
 )
+# Reserved test/local top-level labels (RFC 2606/6761) and systemd unit
+# suffixes (getty@tty1.service is a unit name, not an address).
+NON_MAIL_DOMAIN_SUFFIXES = (
+    ".invalid", ".local", ".localhost", ".test",
+    ".service", ".socket", ".timer", ".target", ".mount", ".path",
+)
+# Mailboxes of a function, not of a person (RFC 2142 role accounts, git SSH
+# remotes, no-reply senders of commit trailers). Open repos may name them.
+ROLE_MAIL_LOCALS = {
+    "git", "noreply", "no-reply", "info", "support", "help", "security",
+    "privacy", "abuse", "postmaster", "hostmaster", "webmaster", "hello",
+    "contact", "office",
+}
 
 # Common first names, nominative. Ambiguous words (Вера, Надежда, Любовь,
 # Роман, Лев, Слава, Мир) are excluded on purpose.
@@ -149,8 +163,13 @@ def scan_line(line: str, allow: list[str]) -> list[tuple[str, str]]:
     spans = allowed_spans(line, allow)
     found = []
     for m in MAIL_RE.finditer(line):
-        domain = m.group(0).split("@", 1)[1].lower()
-        if domain.endswith(PLACEHOLDER_MAIL_DOMAINS) or inside(m.start(), spans):
+        local, domain = (part.lower() for part in m.group(0).split("@", 1))
+        if (
+            domain.endswith(PLACEHOLDER_MAIL_DOMAINS)
+            or domain.endswith(NON_MAIL_DOMAIN_SUFFIXES)
+            or local in ROLE_MAIL_LOCALS
+            or inside(m.start(), spans)
+        ):
             continue
         found.append(("contact", m.group(0)))
     for m in PHONE_RE.finditer(line):
@@ -223,6 +242,13 @@ def self_test() -> int:
         ("оплата через ЮKassa, Triggerный запуск, valueтест", []),
         ("WP-465, DS-Knowledge-Index-Tseren | DS-Tseren-Brand/style", []),
         ("https://github.com/TserenTserenov/SPF", []),
+        ("git clone git@github.com:org/repo.git", []),
+        ("systemctl status getty@tty1.service", []),
+        ("Co-Authored-By: Codex <noreply@openai.com>", []),
+        ("пишите на info@system-school.ru", []),
+        ("пример work@company.com и a@b.example.invalid", []),
+        ("личный ivan.petrov@yandex.ru", [("contact", "ivan.petrov@yandex.ru")]),
+        ("рабочий ts.person@system-school.ru", [("contact", "ts.person@system-school.ru")]),
     ]
     failures = 0
     for line, expected in cases:
